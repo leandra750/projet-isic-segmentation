@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+data/*
+!data/.gitkeep
+!data/split.json
+*.zip
+*.pth
+*.pt
+*.h5
+.env
+.DS_Store
+Thumbs.db
