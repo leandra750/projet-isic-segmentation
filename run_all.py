@@ -15,13 +15,17 @@ ORDRE_SPLIT = {"train": 0, "val": 1, "test": 2}
 
 
 def _charger_mesures_forme():
-    """Renvoie compute_measures si le module de C le fournit, sinon None."""
+    """Renvoie (compute_measures, noms) si le module de C le fournit, sinon (None, ())."""
     try:
         module = importlib.import_module("src.measures")
     except Exception:
-        return None
+        return None, ()
     fonction = getattr(module, "compute_measures", None)
-    return fonction if callable(fonction) else None
+    if not callable(fonction):
+        return None, ()
+    # La liste des noms sert à remplir des NaN si un calcul échoue sur un masque.
+    noms = tuple(getattr(module, "NOMS_MESURES", ()))
+    return fonction, noms
 
 
 def _sauver_masque(masque, chemin):
@@ -108,7 +112,7 @@ def main():
         versions = list(pipeline.VERSIONS)
 
     split = dataset.load_split()
-    mesures_forme = _charger_mesures_forme()
+    mesures_forme, noms_mesures = _charger_mesures_forme()
     if mesures_forme is None:
         print("mesures de forme absentes : en attente du module de C")
 
@@ -130,12 +134,19 @@ def main():
 
                 # Les mesures de forme restent optionnelles et viennent de src.measures.
                 if mesures_forme is not None:
-                    mesures_pred = mesures_forme(prediction)
-                    mesures_ref = mesures_forme(reference)
-                    for nom, valeur in mesures_pred.items():
-                        ligne[f"pred_{nom}"] = valeur
-                    for nom, valeur in mesures_ref.items():
-                        ligne[f"ref_{nom}"] = valeur
+                    # Si compute_measures échoue sur un masque, on signale l'erreur
+                    # et on continue avec des NaN pour cette image (fichier de C intact).
+                    for prefixe, masque in (("pred", prediction), ("ref", reference)):
+                        try:
+                            mesures = mesures_forme(masque)
+                        except Exception as erreur:
+                            print(
+                                "Mesures de forme en échec "
+                                f"({version}/{nom_split}/{ident}, {prefixe}) : {erreur}"
+                            )
+                            mesures = {nom: float("nan") for nom in noms_mesures}
+                        for nom, valeur in mesures.items():
+                            ligne[f"{prefixe}_{nom}"] = valeur
 
                 _sauver_masque(
                     prediction,
