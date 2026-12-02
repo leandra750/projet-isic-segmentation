@@ -54,7 +54,7 @@ python run_all.py
 
 | Rôle | Responsabilités | Fichiers |
 | --- | --- | --- |
-| L | Configuration, chargement des données, métriques et orchestration | `src/config.py`, `src/dataset.py`, `src/metrics.py`, `run_all.py` |
+| Leandra | Configuration, chargement des données, métriques et orchestration | `src/config.py`, `src/dataset.py`, `src/metrics.py`, `run_all.py` |
 | P | Prétraitement des images | `src/preprocess.py` |
 | N | Segmentation et post-traitement des masques | `src/segment.py`, `src/postprocess.py` |
 | C | Calcul des mesures | `src/measures.py` |
@@ -62,7 +62,7 @@ python run_all.py
 
 Règle : un fichier = un propriétaire. Chaque fichier est modifié par une seule personne responsable.
 
-Règle : `src/config.py` ne se modifie qu'avec l'accord de L.
+Règle : `src/config.py` ne se modifie qu'avec l'accord de Leandra.
 
 ## Citation du jeu de données
 
