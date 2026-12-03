@@ -18,11 +18,21 @@ NOMS_MESURES = (
     "n_components",
 )
 
+AIRE_MIN_PIXELS = 30
+
 
 def _mesures_vides(n_components=0):
     """Valeurs renvoyées quand le masque est vide (aucun pixel actif)."""
     resultat = {nom: float("nan") for nom in NOMS_MESURES}
     resultat["area"] = 0.0
+    resultat["n_components"] = float(n_components)
+    return resultat
+
+
+def _mesures_trop_petites(aire_pixels, n_components):
+    """Valeurs renvoyées quand le masque est trop petit pour des mesures fiables."""
+    resultat = {nom: float("nan") for nom in NOMS_MESURES}
+    resultat["area"] = float(aire_pixels)
     resultat["n_components"] = float(n_components)
     return resultat
 
@@ -39,8 +49,8 @@ def _circularite(aire, perimetre):
 def _irregularite_bord(masque_uint8):
     """Évalue l'irrégularité du contour par rapport à son enveloppe convexe.
 
-    Une valeur proche de 1 indique un contour régulier ; une valeur supérieure
-    traduit une plus grande irrégularité.
+    Sur grille discrète, une forme lisse vaut environ 1,05 ; une valeur plus
+    élevée traduit une plus grande irrégularité.
     """
     contours, _ = cv2.findContours(
         masque_uint8, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
@@ -131,6 +141,10 @@ def shape_measures(masque):
         return _mesures_vides(n_components=0)
 
     _, n_components = measure.label(masque_bool, connectivity=2, return_num=True)
+
+    if aire_pixels < AIRE_MIN_PIXELS:
+        return _mesures_trop_petites(aire_pixels=aire_pixels, n_components=n_components)
+
     masque_uint8 = masque_bool.astype(np.uint8)
 
     region = measure.regionprops(masque_uint8)[0]
