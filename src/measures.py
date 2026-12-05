@@ -1,14 +1,28 @@
-"""Calcule des mesures de taille et de forme à partir d'un masque binaire."""
+"""Calcule des mesures de taille et de forme à partir d'un masque binaire.
+
+Conventions :
+- Toutes les mesures de taille sont en PIXELS (images 256 x 256). ISIC ne fournit pas d'échelle en mm :
+  seule la variation relative d'une consultation à l'autre a un sens, pas la valeur absolue.
+- Le masque est mesuré TEL QUEL, sans nettoyage (le nettoyage relève du post-traitement).
+- Quand le masque a plusieurs morceaux, tout est calculé sur l'ENSEMBLE (aire totale, périmètre de tous les
+  contours, enveloppe convexe de tout le masque). C'est pourquoi, sur une prédiction éclatée comme la V0, la
+  solidité chute et le périmètre gonfle. `n_components` permet de repérer ces cas.
+- Trois périmètres sont fournis, pour comparer les façons de mesurer sur les MÊMES masques :
+  `perimeter` (pixels, skimage), `perimeter_crofton` (Crofton), `perimeter_smooth` (contour lissé).
+"""
 
 import cv2
 import numpy as np
+from scipy import ndimage
 from skimage import measure
+from skimage.morphology import convex_hull_image
 
 # Liste des mesures de taille et de forme calculées pour chaque masque.
 NOMS_MESURES = (
     "area",
     "perimeter",
     "perimeter_crofton",
+    "perimeter_smooth",
     "circularity",
     "circularity_crofton",
     "solidity",
@@ -19,6 +33,10 @@ NOMS_MESURES = (
 )
 
 AIRE_MIN_PIXELS = 30
+# Écart-type (px) du flou gaussien du périmètre lissé. Choisi à 1,5 sur les masques de référence train+val
+# (voir experiments/validation_measures.ipynb, section 4) : bien plus stable à la rotation que le périmètre
+# en pixels, biais faible dès un rayon de 15 px, et ignore les îlots de 3 x 3 px (σ = 1 ne les ignore pas).
+SIGMA_LISSAGE = 1.5
 
 
 def _mesures_vides(n_components=0):
@@ -46,31 +64,26 @@ def _circularite(aire, perimetre):
     return float(4.0 * np.pi * aire / (perimetre * perimetre))
 
 
-def _irregularite_bord(masque_uint8):
-    """Évalue l'irrégularité du contour par rapport à son enveloppe convexe.
+def _irregularite_bord(masque_bool):
+    """Périmètre du masque / périmètre de son enveloppe convexe, avec la MÊME méthode (Crofton) pour les deux.
 
-    Sur grille discrète, une forme lisse vaut environ 1,05 ; une valeur plus
-    élevée traduit une plus grande irrégularité.
+    Une forme convexe donne ~1 ; une valeur plus élevée traduit un contour irrégulier ou un masque éclaté.
+    Calculé sur l'ensemble du masque, comme la solidité. Si n_components > 1, la valeur peut être
+    inférieure à 1 et ne se lit plus comme une irrégularité de bord.
     """
-    contours, _ = cv2.findContours(
-        masque_uint8, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-    )
-    if not contours:
+    per = float(measure.perimeter_crofton(masque_bool, directions=4))
+    per_env = float(measure.perimeter_crofton(convex_hull_image(masque_bool), directions=4))
+    if not (np.isfinite(per) and np.isfinite(per_env)) or per_env <= 0.0:
         return float("nan")
+    return per / per_env
 
-    ratios = []
-    for contour in contours:
-        perimetre_contour = float(cv2.arcLength(contour, True))
-        if perimetre_contour <= 0.0:
-            continue
-        enveloppe = cv2.convexHull(contour)
-        perimetre_enveloppe = float(cv2.arcLength(enveloppe, True))
-        if np.isfinite(perimetre_enveloppe) and perimetre_enveloppe > 0.0:
-            ratios.append(perimetre_contour / perimetre_enveloppe)
 
-    if not ratios:
-        return float("nan")
-    return float(np.mean(ratios))
+def _perimetre_lisse(masque_bool, sigma=SIGMA_LISSAGE):
+    """Longueur du contour sous-pixel d'un masque légèrement flouté (niveau 0,5), tous contours confondus."""
+    marge = int(3 * sigma) + 2
+    flou = ndimage.gaussian_filter(np.pad(masque_bool.astype(np.float32), marge), sigma=sigma)
+    contours = measure.find_contours(flou, 0.5)
+    return float(sum(np.hypot(*np.diff(c, axis=0).T).sum() for c in contours))
 
 
 def _asymetrie(masque_bool, masque_uint8):
@@ -156,12 +169,13 @@ def shape_measures(masque):
         "area": aire,
         "perimeter": perimetre,
         "perimeter_crofton": perimetre_crofton,
+        "perimeter_smooth": _perimetre_lisse(masque_bool),
         "circularity": _circularite(aire, perimetre),
         "circularity_crofton": _circularite(aire, perimetre_crofton),
         "solidity": float(region.solidity),
         "eccentricity": float(region.eccentricity),
         "asymmetry": _asymetrie(masque_bool, masque_uint8),
-        "border_irregularity": _irregularite_bord(masque_uint8),
+        "border_irregularity": _irregularite_bord(masque_bool),
         "n_components": float(n_components),
     }
 
