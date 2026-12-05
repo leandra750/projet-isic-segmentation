@@ -5,3 +5,5 @@ scikit-image
 opencv-python
 matplotlib
 scikit-learn
+jupyter
+ipykernel

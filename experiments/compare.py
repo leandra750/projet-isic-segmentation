@@ -17,7 +17,13 @@ import pandas as pd
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 
-from src.metrics import compare_versions  # noqa: E402
+from src.metrics import _decouper_split, compare_versions  # noqa: E402
+
+
+def _split_valide(valeur):
+    """Valide un split simple ou regroupé (ex. « train+val »)."""
+    _decouper_split(valeur)
+    return valeur
 
 
 def _analyser_arguments():
@@ -39,8 +45,11 @@ def _analyser_arguments():
     parser.add_argument(
         "--split",
         default="val",
-        choices=["train", "val", "test"],
-        help="Sous-ensemble comparé (défaut : val).",
+        type=_split_valide,
+        help=(
+            "Sous-ensemble comparé : train, val, test ou une combinaison avec '+' "
+            "(ex. train+val ; défaut : val)."
+        ),
     )
     parser.add_argument(
         "--final-test",
@@ -63,19 +72,21 @@ def main():
     parser = _analyser_arguments()
     args = parser.parse_args()
 
-    # Règle de protocole : le test n'est accessible qu'avec l'option explicite.
-    if args.split == "test" and not args.final_test:
+    # Règle de protocole : le test n'est accessible qu'avec l'option explicite,
+    # y compris lorsqu'il est combiné à d'autres sous-ensembles (ex. train+test).
+    splits = _decouper_split(args.split)
+    if "test" in splits and not args.final_test:
         parser.error(
             "Le sous-ensemble test est réservé à l'évaluation finale ; "
             "utilisez --final-test pour l'autoriser explicitement."
         )
-    if args.split == "test" and args.final_test:
+    if "test" in splits and args.final_test:
         print("AVERTISSEMENT : évaluation sur le sous-ensemble test (final-test).")
 
     df = pd.read_csv(args.csv)
 
     # Vérification lisible de la présence des deux versions sur ce sous-ensemble.
-    disponibles = sorted(df.loc[df["split"] == args.split, "version"].unique())
+    disponibles = sorted(df.loc[df["split"].isin(splits), "version"].unique())
     for role, version in (("candidate", args.candidate), ("référence", args.reference)):
         if version not in disponibles:
             print(

@@ -40,6 +40,31 @@ def scores(pred, ref):
     return {"dice": dice(pred, ref), "iou": iou(pred, ref)}
 
 
+SPLITS_CONNUS = ("train", "val", "test")
+
+
+def _decouper_split(split):
+    """Découpe un split simple ou regroupé (« train+val ») en sous-ensembles valides.
+
+    Le regroupement conserve l'appariement par ``image_id`` : chaque image doit
+    apparaître une seule fois par version dans l'ensemble demandé.
+    """
+    if not isinstance(split, str):
+        raise ValueError(f"Split invalide : {split!r}")
+    morceaux = [morceau.strip() for morceau in split.split("+")]
+    if not morceaux or any(not morceau for morceau in morceaux):
+        raise ValueError(f"Split invalide : {split!r}")
+    if len(set(morceaux)) != len(morceaux):
+        raise ValueError(f"Split invalide (sous-ensemble répété) : {split!r}")
+    inconnus = [morceau for morceau in morceaux if morceau not in SPLITS_CONNUS]
+    if inconnus:
+        raise ValueError(
+            f"Split invalide : {split!r}. Utilisez {'/'.join(SPLITS_CONNUS)} "
+            "ou une combinaison avec '+' (ex. 'train+val')."
+        )
+    return morceaux
+
+
 def compare_versions(
     df,
     version_a,
@@ -52,15 +77,18 @@ def compare_versions(
 ):
     """Compare deux versions appariées par image avec bootstrap et Wilcoxon.
 
-    ``version_a`` est la référence et ``version_b`` la candidate. Les deux
-    versions doivent couvrir exactement les mêmes images du sous-ensemble
-    demandé, sinon une ValueError explicite est levée.
+    ``version_a`` est la référence et ``version_b`` la candidate. Le split peut
+    être simple (``train``, ``val``, ``test``) ou regroupé (``train+val``) ; dans
+    ce cas les images des sous-ensembles sont mises en commun et appariées par
+    ``image_id``. Les deux versions doivent couvrir exactement les mêmes images
+    du sous-ensemble demandé, sinon une ValueError explicite est levée.
     """
     if metric not in df.columns:
         raise ValueError(f"Colonne de métrique absente : {metric!r}")
 
-    # On restreint au sous-ensemble demandé puis on indexe par image.
-    sous_ensemble = df[df["split"] == split]
+    splits = _decouper_split(split)
+    # On restreint au(x) sous-ensemble(s) demandé(s) puis on indexe par image.
+    sous_ensemble = df[df["split"].isin(splits)]
     scores_a = sous_ensemble[sous_ensemble["version"] == version_a].set_index("image_id")[metric]
     scores_b = sous_ensemble[sous_ensemble["version"] == version_b].set_index("image_id")[metric]
 
