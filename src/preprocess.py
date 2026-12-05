@@ -50,6 +50,35 @@ def normalize_l_star(
     clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid)
     return clahe.apply(l_corr)
 
+def _orient_lesion_darker_2d(proj_2d: np.ndarray, border_frac: float = 0.12) -> np.ndarray:
+    """
+    Oriente une carte continue 2D de sorte que la région centrale (lésion probable)
+    ait une intensité plus faible (plus sombre) que la bordure (peau probable).
+    """
+    h, w = proj_2d.shape
+    b_h = max(1, int(round(h * border_frac)))
+    b_w = max(1, int(round(w * border_frac)))
+
+    border_mask = np.zeros((h, w), dtype=bool)
+    border_mask[:b_h, :] = True
+    border_mask[-b_h:, :] = True
+    border_mask[:, :b_w] = True
+    border_mask[:, -b_w:] = True
+
+    center_mask = ~border_mask
+    border_mean = float(proj_2d[border_mask].mean())
+    center_mean = float(proj_2d[center_mask].mean())
+
+    # Si le centre est plus clair que la bordure, on inverse le signe
+    if center_mean > border_mean:
+        proj_2d = -proj_2d
+
+    mn, mx = float(proj_2d.min()), float(proj_2d.max())
+    if mx - mn < 1e-8:
+        return np.zeros((h, w), dtype=np.uint8)
+
+    return np.clip(255.0 * (proj_2d - mn) / (mx - mn), 0, 255).astype(np.uint8)
+
 
 #______________________passage de : RGB (256x256x3)  a 2D uint8___________________________________
 
@@ -84,3 +113,17 @@ def pre_blue_nohair(img_rgb: np.ndarray) -> np.ndarray:
     """Suppression des poils puis canal Bleu brut (sans normalisation)."""
     clean_rgb, _ = suppression_poils(img_rgb)
     return clean_rgb[:, :, 2]
+
+def pre_pca_nohair(img_rgb: np.ndarray) -> np.ndarray:
+    """
+    Suppression des poils puis première composante principale (PC1) de la PCA sur RGB,
+    orientée pour que la lésion apparaisse plus sombre que la peau (uint8).
+    """
+    clean_rgb, _ = suppression_poils(img_rgb)
+    h, w, c = clean_rgb.shape
+    pixels = clean_rgb.reshape(-1, c).astype(np.float32)
+
+    pca = PCA(n_components=1, random_state=42)
+    pc1 = pca.fit_transform(pixels)[:, 0].reshape(h, w)
+
+    return _orient_lesion_darker_2d(pc1)
