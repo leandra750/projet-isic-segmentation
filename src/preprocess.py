@@ -79,3 +79,8 @@ def pre_blue_nohair_norm(img_rgb: np.ndarray) -> np.ndarray:
     lab[:, :, 0] = normalize_l_star(lab[:, :, 0])
     norm_rgb = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
     return norm_rgb[:, :, 2]
+
+def pre_blue_nohair(img_rgb: np.ndarray) -> np.ndarray:
+    """Suppression des poils puis canal Bleu brut (sans normalisation)."""
+    clean_rgb, _ = suppression_poils(img_rgb)
+    return clean_rgb[:, :, 2]
