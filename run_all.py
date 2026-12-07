@@ -2,26 +2,36 @@
 
 import argparse
 import csv
-import importlib
 
 import cv2
 import numpy as np
+from skimage.measure import perimeter_crofton
 
 from src import config, dataset, metrics, pipeline
+from src.measures import compute_measures
 
 
 CHAMPS_BASE = ["version", "split", "image_id", "dice", "iou"]
 ORDRE_SPLIT = {"train": 0, "val": 1, "test": 2}
-
-
-def _charger_mesures_forme():
-    """Renvoie compute_measures si le module de C le fournit, sinon None."""
-    try:
-        module = importlib.import_module("src.measures")
-    except Exception:
-        return None
-    fonction = getattr(module, "compute_measures", None)
-    return fonction if callable(fonction) else None
+VERSION_UNET = "UNet_ResNet34_MC"
+PASSES_MC = 10
+TAILLE_LOT_UNET = 8
+CHAMPS_RESULTATS_UNET = [
+    "version",
+    "split",
+    "image_id",
+    "dice",
+    "iou",
+    "pred_area",
+    "ref_area",
+    "pred_perimeter_crofton",
+    "ref_perimeter_crofton",
+    "pred_circularity_crofton",
+    "ref_circularity_crofton",
+    "mean_mc_uncertainty",
+    "uncertainty_on_errors",
+    "uncertainty_on_correct_pixels",
+]
 
 
 def _sauver_masque(masque, chemin):
@@ -59,7 +69,17 @@ def _ecrire_csv(chemin, lignes, champs):
         writer = csv.DictWriter(fichier, fieldnames=champs)
         writer.writeheader()
         for ligne in lignes:
-            writer.writerow({champ: ligne.get(champ, "") for champ in champs})
+            writer.writerow(
+                {
+                    champ: (
+                        ""
+                        if isinstance(ligne.get(champ), (float, np.floating))
+                        and not np.isfinite(ligne[champ])
+                        else ligne.get(champ, "")
+                    )
+                    for champ in champs
+                }
+            )
 
 
 def _afficher_resumes(lignes, versions):
@@ -81,8 +101,103 @@ def _afficher_resumes(lignes, versions):
             )
 
 
+def _mesures_resume(masque):
+    """Renvoie les trois mesures morphologiques conservées dans results_test.csv."""
+    aire = int(np.count_nonzero(masque))
+    if aire < 30:
+        return float(aire), float("nan"), float("nan")
+
+    perimetre = float(perimeter_crofton(masque, directions=4))
+    circularite = (
+        4.0 * np.pi * aire / (perimetre * perimetre)
+        if perimetre > 0
+        else float("nan")
+    )
+    return float(aire), perimetre, float(circularite)
+
+
+def _ligne_resultat_test(version, ident, prediction, reference, incertitude=None):
+    """Construit une ligne compatible avec le CSV de l'évaluation U-Net existant."""
+    scores = metrics.scores(prediction, reference)
+    aire_pred, per_pred, circ_pred = _mesures_resume(prediction)
+    aire_ref, per_ref, circ_ref = _mesures_resume(reference)
+    ligne = {
+        "version": version,
+        "split": "test",
+        "image_id": ident,
+        "dice": scores["dice"],
+        "iou": scores["iou"],
+        "pred_area": aire_pred,
+        "ref_area": aire_ref,
+        "pred_perimeter_crofton": per_pred,
+        "ref_perimeter_crofton": per_ref,
+        "pred_circularity_crofton": circ_pred,
+        "ref_circularity_crofton": circ_ref,
+    }
+    if incertitude is not None:
+        erreurs = prediction != reference
+        ligne["mean_mc_uncertainty"] = float(incertitude.mean())
+        ligne["uncertainty_on_errors"] = (
+            float(incertitude[erreurs].mean()) if erreurs.any() else float("nan")
+        )
+        ligne["uncertainty_on_correct_pixels"] = (
+            float(incertitude[~erreurs].mean()) if (~erreurs).any() else float("nan")
+        )
+    return ligne
+
+
+def _evaluer_unet(split, model, device):
+    """Évalue le checkpoint U-Net sur test et actualise son CSV dédié."""
+    from src.unet_model import predict_mc, prepare_images, seed_inference
+
+    seed_inference(config.SEED)
+    identifiants = split["test"]
+    lignes = []
+    dossier_masques = config.RACINE / "experiments" / "masks"
+
+    for debut in range(0, len(identifiants), TAILLE_LOT_UNET):
+        lot_ids = identifiants[debut : debut + TAILLE_LOT_UNET]
+        paires = [dataset.load_pair(ident) for ident in lot_ids]
+        images_rgb = [paire[0] for paire in paires]
+        references = [paire[1] for paire in paires]
+        tenseur = prepare_images(images_rgb, device)
+        probabilites, incertitudes = predict_mc(model, tenseur, repeats=PASSES_MC)
+        predictions = probabilites[:, 0].cpu().numpy() >= 0.5
+        cartes_incertitude = incertitudes[:, 0].cpu().numpy()
+
+        for index, ident in enumerate(lot_ids):
+            prediction = predictions[index]
+            reference = references[index]
+            incertitude = cartes_incertitude[index]
+            image_rgb = images_rgb[index]
+            baseline = pipeline.run_version("V0_otsu_L", image_rgb)
+
+            lignes.append(_ligne_resultat_test("V0_otsu_L", ident, baseline, reference))
+            lignes.append(
+                _ligne_resultat_test(
+                    VERSION_UNET, ident, prediction, reference, incertitude=incertitude
+                )
+            )
+            _sauver_masque(
+                baseline,
+                dossier_masques / "V0_otsu_L" / f"{ident}.png",
+            )
+            _sauver_masque(
+                prediction,
+                dossier_masques / VERSION_UNET / f"{ident}.png",
+            )
+
+        traitees = min(debut + len(lot_ids), len(identifiants))
+        print(f"U-Net : {traitees}/{len(identifiants)} images test")
+
+    chemin_csv = config.RACINE / "experiments" / "unet" / "results_test.csv"
+    _ecrire_csv(chemin_csv, lignes, CHAMPS_RESULTATS_UNET)
+    print(f"Résultats U-Net écrits : {chemin_csv} ({len(lignes)} lignes)")
+    _afficher_resumes(lignes, ["V0_otsu_L", VERSION_UNET])
+
+
 def main():
-    """Point d'entrée du protocole d'évaluation V0."""
+    """Évalue les versions classiques et le checkpoint U-Net du projet."""
     parser = argparse.ArgumentParser(description="Évalue les versions de segmentation.")
     parser.add_argument(
         "--versions",
@@ -93,6 +208,11 @@ def main():
         "--append",
         action="store_true",
         help="Remplace seulement les lignes des versions exécutées.",
+    )
+    parser.add_argument(
+        "--skip-unet",
+        action="store_true",
+        help="N'exécute que le pipeline classique, sans charger le checkpoint U-Net.",
     )
     args = parser.parse_args()
 
@@ -107,10 +227,24 @@ def main():
     else:
         versions = list(pipeline.VERSIONS)
 
+    if not args.skip_unet and "V0_otsu_L" not in pipeline.VERSIONS:
+        parser.error("L'évaluation U-Net nécessite la version de référence V0_otsu_L.")
+
+    modele_unet = appareil_unet = None
+    if not args.skip_unet:
+        try:
+            from src.unet_model import load_unet_model
+
+            modele_unet, appareil_unet = load_unet_model(
+                config.RACINE / "models" / "unet_resnet34_best.pth"
+            )
+        except (ImportError, OSError, RuntimeError) as erreur:
+            parser.error(
+                "Impossible de préparer l'évaluation U-Net. Vérifiez les dépendances "
+                f"PyTorch/torchvision et le checkpoint : {erreur}"
+            )
+
     split = dataset.load_split()
-    mesures_forme = _charger_mesures_forme()
-    if mesures_forme is None:
-        print("mesures de forme absentes : en attente du module de C")
 
     nouvelles = []
     for version in versions:
@@ -128,14 +262,12 @@ def main():
                     "iou": resultat["iou"],
                 }
 
-                # Les mesures de forme restent optionnelles et viennent de src.measures.
-                if mesures_forme is not None:
-                    mesures_pred = mesures_forme(prediction)
-                    mesures_ref = mesures_forme(reference)
-                    for nom, valeur in mesures_pred.items():
-                        ligne[f"pred_{nom}"] = valeur
-                    for nom, valeur in mesures_ref.items():
-                        ligne[f"ref_{nom}"] = valeur
+                mesures_pred = compute_measures(prediction)
+                mesures_ref = compute_measures(reference)
+                for nom, valeur in mesures_pred.items():
+                    ligne[f"pred_{nom}"] = valeur
+                for nom, valeur in mesures_ref.items():
+                    ligne[f"ref_{nom}"] = valeur
 
                 _sauver_masque(
                     prediction,
@@ -164,6 +296,9 @@ def main():
     _ecrire_csv(csv_path, toutes, champs)
     print(f"CSV écrit : {csv_path} ({len(toutes)} lignes, {len(nouvelles)} nouvelles)")
     _afficher_resumes(nouvelles, versions)
+
+    if modele_unet is not None:
+        _evaluer_unet(split, modele_unet, appareil_unet)
 
 
 if __name__ == "__main__":

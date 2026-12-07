@@ -225,6 +225,7 @@ __marimo__/
 data/*
 !data/.gitkeep
 !data/split.json
+experiments/masks/
 *.zip
 *.pth
 !models/unet_resnet34_best.pth

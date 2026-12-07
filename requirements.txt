@@ -5,3 +5,5 @@ scikit-image
 opencv-python
 matplotlib
 scikit-learn
+torch>=2.0
+torchvision>=0.15
