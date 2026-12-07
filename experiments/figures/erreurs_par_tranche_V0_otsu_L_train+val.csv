@@ -1,0 +1,4 @@
+tranche,N,N_valides,|err| area,|err| perimeter,|err| perimeter_crofton,|err| perimeter_smooth,|err| circularity,|err| circularity_crofton,|err| solidity,|err| eccentricity,|err| asymmetry,|err| border_irregularity
+Dice 0–0.5,81,81,1.228,6.261,8.746,3.976,0.704,0.765,0.812,0.155,0.744,1.574
+Dice 0.5–0.8,96,96,0.333,2.453,3.521,1.436,0.628,0.698,0.715,0.109,0.442,1.31
+Dice 0.8–1,63,63,0.175,0.735,1.067,0.115,0.388,0.5,0.609,0.041,0.086,0.482
