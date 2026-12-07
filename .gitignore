@@ -227,6 +227,7 @@ data/*
 !data/split.json
 *.zip
 *.pth
+!models/unet_resnet34_best.pth
 *.pt
 *.h5
 .env
