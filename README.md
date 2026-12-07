@@ -21,9 +21,12 @@ projet-isic-segmentation/
 │   ├── measures.py
 │   └── pipeline.py
 ├── unet/                  # Modèles et entraînement U-Net
-│   └── .gitkeep
+│   └── entrainement_unet_isic_colab.ipynb
+├── models/                # Checkpoints versionnés
+│   └── unet_resnet34_best.pth
 ├── experiments/           # Résultats et expérimentations
-│   └── .gitkeep
+│   ├── results.csv         # Résultats des versions du pipeline classique
+│   └── unet/               # Résultats U-Net et historique d’entraînement
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
@@ -49,6 +52,12 @@ Les données ISIC 2018 doivent être placées dans `data/`. Ce dossier n'est pas
 ```bash
 python run_all.py
 ```
+
+## Résultats de la contribution S
+
+Sur 60 images de test appariées, le U-Net ResNet-34 obtient un Dice moyen de 0,759 et un IoU moyen de 0,643, contre 0,584 et 0,459 pour V0 Otsu. Son Dice est supérieur sur 48 images. Les fichiers, les intervalles de confiance appariés et les limites de lecture sont décrits dans [`experiments/unet/README.md`](experiments/unet/README.md). Le checkpoint retenu sur la validation est dans `models/unet_resnet34_best.pth`.
+
+Les résultats S restent dans `experiments/unet/` pour ne pas mélanger cette évaluation avec `experiments/results.csv`, produit par le pipeline classique.
 
 ## Rôles et responsabilités
 
