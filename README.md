@@ -10,22 +10,29 @@ Ce projet porte sur la délimitation de lésions cutanées dans le cadre de la t
 projet-isic-segmentation/
 ├── data/                  # Données locales (non versionnées, sauf split.json)
 │   └── .gitkeep
-├── src/                   # Code source du pipeline
+├── src/                   # Code source des pipelines et de l'évaluation
 │   ├── __init__.py
 │   ├── config.py
 │   ├── dataset.py
+│   ├── measures.py
 │   ├── metrics.py
+│   ├── pipeline.py
+│   ├── pre_process.py
 │   ├── preprocess.py
 │   ├── segment.py
 │   ├── postprocess.py
-│   ├── measures.py
-│   └── pipeline.py
+│   ├── pretraitement1.ipynb
+│   ├── unet_model.py
+│   └── v0_baseline.py
 ├── unet/                  # Modèles et entraînement U-Net
 │   └── entrainement_unet_isic_colab.ipynb
 ├── models/                # Checkpoints versionnés
 │   └── unet_resnet34_best.pth
 ├── experiments/           # Résultats et expérimentations
 │   ├── results.csv         # Résultats des versions du pipeline classique
+│   ├── masks/              # Masques générés localement (ignorés par Git)
+│   ├── analyse_*.ipynb     # Notebooks d'analyse
+│   ├── figures/            # Figures des analyses
 │   └── unet/               # Résultats U-Net et historique d’entraînement
 ├── .gitignore
 ├── README.md
@@ -45,12 +52,20 @@ Sous Windows, activer l'environnement avec `.venv\Scripts\activate` plutôt que 
 
 ## Données
 
-Les données ISIC 2018 doivent être placées dans `data/`. Ce dossier n'est pas versionné, à l'exception de `data/split.json`, qui est suivi par Git pour partager la répartition des images. Aucune donnée n'est téléchargée automatiquement.
+Les images JPG et masques PNG ISIC 2018 doivent être placés dans `data/raw/images/` et `data/raw/masks/`. Ce dossier n'est pas versionné, à l'exception de `data/split.json`, qui est suivi par Git pour partager la répartition des images. Aucune donnée n'est téléchargée automatiquement.
 
 ## Reproduction
 
 ```bash
 python run_all.py
+```
+
+Cette commande calcule les métriques et mesures de forme des versions déclarées dans `src/pipeline.py` sur les trois sous-ensembles, puis évalue le checkpoint U-Net sur le test avec dix passes de dropout Monte-Carlo. La version classique active est `V0_otsu_L`. Les résultats classiques sont écrits dans `experiments/results.csv`; les résultats appariés Otsu/U-Net restent dans `experiments/unet/results_test.csv`. Les masques prédits sont enregistrés dans `experiments/masks/`, ignoré par Git.
+
+Pour exécuter uniquement le pipeline classique, sans PyTorch ni checkpoint U-Net :
+
+```bash
+python run_all.py --skip-unet
 ```
 
 ## Résultats de la contribution S
@@ -67,7 +82,7 @@ Les résultats S restent dans `experiments/unet/` pour ne pas mélanger cette é
 | P | Prétraitement des images | `src/preprocess.py` |
 | N | Segmentation et post-traitement des masques | `src/segment.py`, `src/postprocess.py` |
 | C | Calcul des mesures | `src/measures.py` |
-| S | Modèle U-Net et expérimentations | `unet/`, `experiments/` |
+| S | Modèle U-Net et expérimentations | `src/unet_model.py`, `unet/`, `experiments/` |
 
 Règle : un fichier = un propriétaire. Chaque fichier est modifié par une seule personne responsable.
 
