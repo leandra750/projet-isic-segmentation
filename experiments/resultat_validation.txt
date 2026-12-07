@@ -1,0 +1,121 @@
+﻿
+======================================================================
+Validation de `measures.py`
+======================================================================
+
+======================================================================
+1. Formes testées
+======================================================================
+                         forme               mesure  calculée  théorique  écart tolérance verdict                                                                                remarque
+0                  disque r=50                 area  7845.000   7853.982 -0.001      ±1 %       ✔
+1                  disque r=50            perimeter   329.706    314.159  0.049      ±6 %       ✔   biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+2                  disque r=50    perimeter_crofton   315.262    314.159  0.004      ±6 %       ✔                           peut sous-estimer les côtés alignés sur la grille (rectangle)
+3                  disque r=50     perimeter_smooth   314.295    314.159  0.000      ±2 %       ✔
+4                  disque r=50          circularity     0.907      1.000 -0.093     ±12 %       ✔  conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque
+5                  disque r=50  circularity_crofton     0.992      1.000 -0.008     ±10 %       ✔                                                                suit le biais de Crofton
+6                  disque r=50             solidity     0.987      1.000 -0.013     ±0.02       ✔
+7                  disque r=50         eccentricity     0.000      0.000  0.000     ±0.03       ✔
+8                  disque r=50            asymmetry     0.000      0.000  0.000     ±0.02       ✔
+9                  disque r=50  border_irregularity     1.000      1.000  0.000     ±0.03       ✔
+10                 disque r=50         n_components     1.000      1.000  0.000        ±0       ✔
+11            rectangle 120x60                 area  7200.000   7200.000  0.000      ±1 %       ✔
+12            rectangle 120x60            perimeter   356.000    360.000 -0.011      ±6 %       ✔   biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+13            rectangle 120x60    perimeter_crofton   340.191    360.000 -0.055      ±6 %       ✔                           peut sous-estimer les côtés alignés sur la grille (rectangle)
+14            rectangle 120x60     perimeter_smooth   354.898    360.000 -0.014      ±2 %       ✔
+15            rectangle 120x60          circularity     0.714      0.698  0.023     ±12 %       ✔  conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque
+16            rectangle 120x60  circularity_crofton     0.782      0.698  0.120     ±10 %       ✘                                                                suit le biais de Crofton
+17            rectangle 120x60             solidity     1.000      1.000  0.000     ±0.02       ✔
+18            rectangle 120x60         eccentricity     0.866      0.866  0.000     ±0.03       ✔
+19            rectangle 120x60            asymmetry     0.000      0.000  0.000     ±0.02       ✔
+20            rectangle 120x60  border_irregularity     1.000      1.000  0.000     ±0.03       ✔
+21            rectangle 120x60         n_components     1.000      1.000  0.000        ±0       ✔
+22               ellipse 70x35                 area  7687.000   7696.902 -0.001      ±1 %       ✔
+23               ellipse 70x35            perimeter   356.735    339.095  0.052      ±6 %       ✔   biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+24               ellipse 70x35    perimeter_crofton   340.888    339.095  0.005      ±6 %       ✔                           peut sous-estimer les côtés alignés sur la grille (rectangle)
+25               ellipse 70x35     perimeter_smooth   339.259    339.095  0.000      ±2 %       ✔
+26               ellipse 70x35          circularity     0.759      0.841 -0.098     ±12 %       ✔  conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque
+27               ellipse 70x35  circularity_crofton     0.831      0.841 -0.012     ±10 %       ✔                                                                suit le biais de Crofton
+28               ellipse 70x35             solidity     0.983      1.000 -0.017     ±0.02       ✔
+29               ellipse 70x35         eccentricity     0.867      0.866  0.001     ±0.03       ✔
+30               ellipse 70x35            asymmetry     0.000      0.000  0.000     ±0.02       ✔
+31               ellipse 70x35  border_irregularity     1.000      1.000  0.000     ±0.03       ✔
+32               ellipse 70x35         n_components     1.000      1.000  0.000        ±0       ✔
+33  ellipse 70x35 inclinée 37°                 area  7691.000   7696.902 -0.001      ±1 %       ✔
+34  ellipse 70x35 inclinée 37°            perimeter   353.990    339.095  0.044      ±6 %       ✔   biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+35  ellipse 70x35 inclinée 37°    perimeter_crofton   338.285    339.095 -0.002      ±6 %       ✔                           peut sous-estimer les côtés alignés sur la grille (rectangle)
+36  ellipse 70x35 inclinée 37°     perimeter_smooth   339.204    339.095  0.000      ±2 %       ✔
+37  ellipse 70x35 inclinée 37°          circularity     0.771      0.841 -0.083     ±12 %       ✔  conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque
+38  ellipse 70x35 inclinée 37°  circularity_crofton     0.845      0.841  0.004     ±10 %       ✔                                                                suit le biais de Crofton
+39  ellipse 70x35 inclinée 37°             solidity     0.989      1.000 -0.011     ±0.02       ✔
+40  ellipse 70x35 inclinée 37°         eccentricity     0.866      0.866  0.000     ±0.03       ✔
+41  ellipse 70x35 inclinée 37°            asymmetry     0.012      0.000  0.012     ±0.02       ✔
+42  ellipse 70x35 inclinée 37°  border_irregularity     1.000      1.000  0.000     ±0.03       ✔
+43  ellipse 70x35 inclinée 37°         n_components     1.000      1.000  0.000        ±0       ✔
+44       2 disques r=25, d=100                 area  3922.000   3926.991 -0.001      ±1 %       ✔
+45       2 disques r=25, d=100            perimeter   329.706    314.159  0.049      ±6 %       ✔   biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+46       2 disques r=25, d=100    perimeter_crofton   317.944    314.159  0.012      ±6 %       ✔                           peut sous-estimer les côtés alignés sur la grille (rectangle)
+47       2 disques r=25, d=100     perimeter_smooth   314.108    314.159 -0.000      ±2 %       ✔
+48       2 disques r=25, d=100          circularity     0.453      0.500 -0.093     ±12 %       ✔  conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque
+49       2 disques r=25, d=100  circularity_crofton     0.488      0.500 -0.025     ±10 %       ✔                                                                suit le biais de Crofton
+50       2 disques r=25, d=100             solidity     0.551      0.564 -0.013     ±0.02       ✔
+51       2 disques r=25, d=100         eccentricity     0.970      0.970  0.000     ±0.03       ✔
+52       2 disques r=25, d=100            asymmetry     0.000      0.000  0.000     ±0.02       ✔
+53       2 disques r=25, d=100  border_irregularity     0.912      0.880  0.032     ±0.03       ✘
+54       2 disques r=25, d=100         n_components     2.000      2.000  0.000        ±0       ✔
+53 / 55 mesures dans la tolérance
+
+======================================================================
+2. Petit masque et masque vide
+======================================================================
+                     petit masque 5x5 (25 px)  masque vide
+area                                     25.0          0.0
+perimeter                                 NaN          NaN
+perimeter_crofton                         NaN          NaN
+perimeter_smooth                          NaN          NaN
+circularity                               NaN          NaN
+circularity_crofton                       NaN          NaN
+solidity                                  NaN          NaN
+eccentricity                              NaN          NaN
+asymmetry                                 NaN          NaN
+border_irregularity                       NaN          NaN
+n_components                              1.0          0.0
+petit masque : ✔ | masque vide : ✔
+
+======================================================================
+3. Aperçu des formes
+======================================================================
+
+======================================================================
+4. Choix de σ (périmètre lissé)
+======================================================================
+240 masques de référence (train + val)
+A. Instabilité à la rotation (plus petit = mieux)
+             instabilité médiane (%)  90e centile (%)
+pixels                          2.41             2.83
+crofton                         2.61             3.01
+lissé σ=1.0                     0.28             0.48
+lissé σ=1.5                     0.09             0.28
+lissé σ=2.0                     0.07             0.22
+lissé σ=2.5                     0.06             0.18
+B. Erreur relative (%) sur des formes de périmètre connu
+             disque r=8  disque r=15  disque r=30  disque r=60  ellipse 70x35
+pixels              4.0          4.9          4.9          4.9            5.2
+crofton             3.9          2.3          0.9          0.2            0.5
+lissé σ=1.0        -1.6          0.4          0.4          0.4            0.5
+lissé σ=1.5        -2.9         -0.3         -0.1          0.0            0.0
+lissé σ=2.0        -4.4         -0.7         -0.3         -0.1           -0.1
+lissé σ=2.5        -6.3         -1.2         -0.4         -0.1           -0.2
+C. Variation (%) du périmètre quand on ajoute 25 îlots de 3x3 px (0 = ignore les îlots)
+             variation médiane du périmètre (%)
+pixels                                     42.7
+crofton                                    56.9
+lissé σ=1.0                                48.7
+lissé σ=1.5                                 0.1
+lissé σ=2.0                                 0.0
+lissé σ=2.5                                 0.0
+
+======================================================================
+Conclusion
+======================================================================
+
+Terminé : 6 cellules de code exécutées sans erreur.

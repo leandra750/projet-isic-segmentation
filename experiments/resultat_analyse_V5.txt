@@ -1,0 +1,111 @@
+﻿
+======================================================================
+Analyse des mesures de forme (partie C)
+======================================================================
+Versions disponibles : ['V0_otsu_L', 'V2b_morpho_clean', 'V5_central']
+V5_central sur ['train', 'val'] : 240 images
+
+======================================================================
+1. Comment comparer ?
+======================================================================
+Masques prédits vides : 0
+Masques prédits trop petits (< 30 px) : 0
+Références trop petites : 0
+Images utilisables pour les mesures de forme : 240 / 240
+
+======================================================================
+2. Erreur selon le Dice
+======================================================================
+tranche                    Dice 0–0.5  Dice 0.5–0.8  Dice 0.8–1
+N                              39.000        86.000     115.000
+N_valides                      39.000        86.000     115.000
+|err| area                      0.899         0.471       0.213
+|err| perimeter                 0.557         0.195       0.136
+|err| perimeter_crofton         0.589         0.200       0.136
+|err| perimeter_smooth          0.588         0.210       0.092
+|err| circularity               0.368         0.204       0.114
+|err| circularity_crofton       0.389         0.237       0.136
+|err| solidity                  0.143         0.071       0.021
+|err| eccentricity              0.163         0.083       0.021
+|err| asymmetry                 0.226         0.095       0.021
+|err| border_irregularity       0.144         0.171       0.080
+
+======================================================================
+3. Bland-Altman
+======================================================================
+                       n     biais  limite_basse  limite_haute
+mesure
+Aire                 240 -5675.525    -23750.634     12399.584
+Périmètre Crofton    240   -57.333      -453.838       339.173
+Circularité Crofton  240    -0.116        -0.660         0.427
+Solidité             240    -0.063        -0.267         0.140
+Excentricité         240     0.037        -0.221         0.294
+Asymétrie            240     0.090        -0.165         0.345
+
+======================================================================
+4. Le Dice prédit-il l'erreur ?
+======================================================================
+                       n  rho de Spearman    p
+mesure
+perimeter_crofton    240           -0.530  0.0
+circularity_crofton  240           -0.488  0.0
+solidity             240           -0.621  0.0
+
+======================================================================
+5. Pires cas
+======================================================================
+Bon Dice (>= 0.8), mais plus grosse erreur sur circularity_crofton
+         image_id  split   dice  ref_circularity_crofton  pred_circularity_crofton  pred_n_components
+823  ISIC_0013052    val  0.829                    0.935                     0.267                1.0
+674  ISIC_0011112  train  0.828                    0.925                     0.397                1.0
+734  ISIC_0013374  train  0.803                    0.927                     0.446                1.0
+760  ISIC_0014127  train  0.808                    0.707                     0.330                1.0
+783  ISIC_0015241  train  0.885                    0.358                     0.734                1.0
+723  ISIC_0013114  train  0.886                    0.905                     0.542                1.0
+Pires Dice
+         image_id  split  dice  ref_circularity_crofton  pred_circularity_crofton  pred_n_components
+643  ISIC_0001181  train   0.0                    0.328                     0.718                1.0
+644  ISIC_0001184  train   0.0                    0.822                     0.346                1.0
+720  ISIC_0013027  train   0.0                    0.734                     0.438                1.0
+695  ISIC_0012179  train   0.0                    0.353                     0.193                1.0
+701  ISIC_0012282  train   0.0                    0.695                     0.681                1.0
+726  ISIC_0013207  train   0.0                    0.809                     0.893                1.0
+
+======================================================================
+6. Lésions au bord de l'image
+======================================================================
+Références qui touchent le bord : 23 / 240
+                 err_perimeter_crofton  err_circularity_crofton  err_solidity    N
+ref_touche_bord
+False                            0.181                    0.166         0.034  217
+True                             0.214                    0.308         0.131   23
+
+======================================================================
+7. Comparaison des versions
+======================================================================
+                      N  N_valides  Dice moyen  îlots (médiane)  |err| perimeter  |err| perimeter_crofton  |err| perimeter_smooth  |err| circularity_crofton  |err| solidity  |err| eccentricity
+version
+V0_otsu_L         240.0      240.0       0.577             50.5            2.453                    3.608                   1.416                      0.697           0.726               0.108
+V2b_morpho_clean  240.0      240.0       0.604              1.0            0.191                    0.205                   0.157                      0.210           0.053               0.068
+V5_central        240.0      240.0       0.689              1.0            0.179                    0.182                   0.145                      0.181           0.038               0.044
+
+======================================================================
+8. V3 : trois façons de mesurer le périmètre
+======================================================================
+                                 perimeter  perimeter_crofton  perimeter_smooth
+n                                  240.000            240.000           240.000
+erreur relative médiane (biais)     -0.137             -0.141            -0.114
+|erreur| médiane                     0.179              0.182             0.145
+|erreur| 90e centile                 0.582              0.591             0.577
+Erreur relative médiane du périmètre, par tranche de Dice :
+              perimeter  perimeter_crofton  perimeter_smooth
+tranche
+Dice 0–0.5       -0.468             -0.464            -0.457
+Dice 0.5–0.8     -0.153             -0.152            -0.164
+Dice 0.8–1       -0.106             -0.107            -0.086
+
+======================================================================
+À mettre dans le rapport
+======================================================================
+
+Terminé : 11 cellules de code exécutées sans erreur.

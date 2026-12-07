@@ -1,0 +1,56 @@
+forme,mesure,calculée,théorique,écart,tolérance,verdict,remarque
+disque r=50,area,7845.0,7853.982,-0.001,±1 %,✔,
+disque r=50,perimeter,329.706,314.159,0.049,±6 %,✔,biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+disque r=50,perimeter_crofton,315.262,314.159,0.004,±6 %,✔,peut sous-estimer les côtés alignés sur la grille (rectangle)
+disque r=50,perimeter_smooth,314.295,314.159,0.0,±2 %,✔,
+disque r=50,circularity,0.907,1.0,-0.093,±12 %,✔,"conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque"
+disque r=50,circularity_crofton,0.992,1.0,-0.008,±10 %,✔,suit le biais de Crofton
+disque r=50,solidity,0.987,1.0,-0.013,±0.02,✔,
+disque r=50,eccentricity,0.0,0.0,0.0,±0.03,✔,
+disque r=50,asymmetry,0.0,0.0,0.0,±0.02,✔,
+disque r=50,border_irregularity,1.0,1.0,0.0,±0.03,✔,
+disque r=50,n_components,1.0,1.0,0.0,±0,✔,
+rectangle 120x60,area,7200.0,7200.0,0.0,±1 %,✔,
+rectangle 120x60,perimeter,356.0,360.0,-0.011,±6 %,✔,biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+rectangle 120x60,perimeter_crofton,340.191,360.0,-0.055,±6 %,✔,peut sous-estimer les côtés alignés sur la grille (rectangle)
+rectangle 120x60,perimeter_smooth,354.898,360.0,-0.014,±2 %,✔,
+rectangle 120x60,circularity,0.714,0.698,0.023,±12 %,✔,"conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque"
+rectangle 120x60,circularity_crofton,0.782,0.698,0.12,±10 %,✘,suit le biais de Crofton
+rectangle 120x60,solidity,1.0,1.0,0.0,±0.02,✔,
+rectangle 120x60,eccentricity,0.866,0.866,0.0,±0.03,✔,
+rectangle 120x60,asymmetry,0.0,0.0,0.0,±0.02,✔,
+rectangle 120x60,border_irregularity,1.0,1.0,0.0,±0.03,✔,
+rectangle 120x60,n_components,1.0,1.0,0.0,±0,✔,
+ellipse 70x35,area,7687.0,7696.902,-0.001,±1 %,✔,
+ellipse 70x35,perimeter,356.735,339.095,0.052,±6 %,✔,biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+ellipse 70x35,perimeter_crofton,340.888,339.095,0.005,±6 %,✔,peut sous-estimer les côtés alignés sur la grille (rectangle)
+ellipse 70x35,perimeter_smooth,339.259,339.095,0.0,±2 %,✔,
+ellipse 70x35,circularity,0.759,0.841,-0.098,±12 %,✔,"conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque"
+ellipse 70x35,circularity_crofton,0.831,0.841,-0.012,±10 %,✔,suit le biais de Crofton
+ellipse 70x35,solidity,0.983,1.0,-0.017,±0.02,✔,
+ellipse 70x35,eccentricity,0.867,0.866,0.001,±0.03,✔,
+ellipse 70x35,asymmetry,0.0,0.0,0.0,±0.02,✔,
+ellipse 70x35,border_irregularity,1.0,1.0,0.0,±0.03,✔,
+ellipse 70x35,n_components,1.0,1.0,0.0,±0,✔,
+ellipse 70x35 inclinée 37°,area,7691.0,7696.902,-0.001,±1 %,✔,
+ellipse 70x35 inclinée 37°,perimeter,353.99,339.095,0.044,±6 %,✔,biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+ellipse 70x35 inclinée 37°,perimeter_crofton,338.285,339.095,-0.002,±6 %,✔,peut sous-estimer les côtés alignés sur la grille (rectangle)
+ellipse 70x35 inclinée 37°,perimeter_smooth,339.204,339.095,0.0,±2 %,✔,
+ellipse 70x35 inclinée 37°,circularity,0.771,0.841,-0.083,±12 %,✔,"conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque"
+ellipse 70x35 inclinée 37°,circularity_crofton,0.845,0.841,0.004,±10 %,✔,suit le biais de Crofton
+ellipse 70x35 inclinée 37°,solidity,0.989,1.0,-0.011,±0.02,✔,
+ellipse 70x35 inclinée 37°,eccentricity,0.866,0.866,0.0,±0.03,✔,
+ellipse 70x35 inclinée 37°,asymmetry,0.012,0.0,0.012,±0.02,✔,
+ellipse 70x35 inclinée 37°,border_irregularity,1.0,1.0,0.0,±0.03,✔,
+ellipse 70x35 inclinée 37°,n_components,1.0,1.0,0.0,±0,✔,
+"2 disques r=25, d=100",area,3922.0,3926.991,-0.001,±1 %,✔,
+"2 disques r=25, d=100",perimeter,329.706,314.159,0.049,±6 %,✔,biais connu : le périmètre en pixels est trop long d'environ 5 % (marches d'escalier)
+"2 disques r=25, d=100",perimeter_crofton,317.944,314.159,0.012,±6 %,✔,peut sous-estimer les côtés alignés sur la grille (rectangle)
+"2 disques r=25, d=100",perimeter_smooth,314.108,314.159,-0.0,±2 %,✔,
+"2 disques r=25, d=100",circularity,0.453,0.5,-0.093,±12 %,✔,"conséquence du biais du périmètre en pixels : environ 0,90 au lieu de 1 pour un disque"
+"2 disques r=25, d=100",circularity_crofton,0.488,0.5,-0.025,±10 %,✔,suit le biais de Crofton
+"2 disques r=25, d=100",solidity,0.551,0.564,-0.013,±0.02,✔,
+"2 disques r=25, d=100",eccentricity,0.97,0.97,0.0,±0.03,✔,
+"2 disques r=25, d=100",asymmetry,0.0,0.0,0.0,±0.02,✔,
+"2 disques r=25, d=100",border_irregularity,0.912,0.88,0.032,±0.03,✘,
+"2 disques r=25, d=100",n_components,2.0,2.0,0.0,±0,✔,

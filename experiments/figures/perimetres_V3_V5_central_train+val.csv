@@ -1,0 +1,5 @@
+,perimeter,perimeter_crofton,perimeter_smooth
+n,240.0,240.0,240.0
+erreur relative médiane (biais),-0.137,-0.141,-0.114
+|erreur| médiane,0.179,0.182,0.145
+|erreur| 90e centile,0.582,0.591,0.577

@@ -1,0 +1,7 @@
+mesure,n,biais,limite_basse,limite_haute
+Aire,240,-5675.525,-23750.634,12399.584
+Périmètre Crofton,240,-57.333,-453.838,339.173
+Circularité Crofton,240,-0.116,-0.66,0.427
+Solidité,240,-0.063,-0.267,0.14
+Excentricité,240,0.037,-0.221,0.294
+Asymétrie,240,0.09,-0.165,0.345

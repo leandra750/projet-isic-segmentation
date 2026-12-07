@@ -1,0 +1,4 @@
+version,N,N_valides,Dice moyen,îlots (médiane),|err| perimeter,|err| perimeter_crofton,|err| perimeter_smooth,|err| circularity_crofton,|err| solidity,|err| eccentricity
+V0_otsu_L,240.0,240.0,0.577,50.5,2.453,3.608,1.416,0.697,0.726,0.108
+V2b_morpho_clean,240.0,240.0,0.604,1.0,0.191,0.205,0.157,0.21,0.053,0.068
+V5_central,240.0,240.0,0.689,1.0,0.179,0.182,0.145,0.181,0.038,0.044
